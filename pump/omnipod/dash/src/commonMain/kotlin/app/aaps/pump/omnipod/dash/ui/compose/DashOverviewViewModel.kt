@@ -201,7 +201,7 @@ class DashOverviewViewModel(
             add(PumpInfoRow(label = rh.gs(CoreUiStrings.errors), value = PLACEHOLDER))
         } else {
             add(PumpInfoRow(label = rh.gs(OmnipodCommonStrings.omnipod_common_overview_pod_unique_id), value = podStateManager.uniqueId.toString()))
-            add(PumpInfoRow(label = rh.gs(OmnipodCommonStrings.omnipod_common_overview_lot_number), value = podStateManager.lotNumber.toString()))
+            add(PumpInfoRow(label = rh.gs(OmnipodCommonStrings.omnipod_common_overview_lot_number), value = lotNumberText()))
             add(PumpInfoRow(label = rh.gs(OmnipodCommonStrings.omnipod_common_overview_pod_sequence_number), value = podStateManager.podSequenceNumber.toString()))
             add(
                 PumpInfoRow(
@@ -427,6 +427,13 @@ class DashOverviewViewModel(
     // endregion
 
     // region Helpers
+
+    /** The lot printed on the pod, then the number the pod sent. Only that number when the printed lot is not known. */
+    private fun lotNumberText(): String {
+        val lotNumber = podStateManager.lotNumber ?: return PLACEHOLDER
+        val printedLot = printedLotNumber(lotNumber) ?: return lotNumber.toString()
+        return rh.gs(OmnipodCommonStrings.omnipod_common_overview_lot_number_value, printedLot, lotNumber.toString())
+    }
 
     private fun buildPodStatusText(): String {
         return if (podStateManager.activationProgress == ActivationProgress.NOT_STARTED) {
